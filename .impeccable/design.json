@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T00:00:00Z",
+  "title": "Design System: TO/PO Web App",
+  "extensions": {
+    "colorMeta": {
+      "dock-navy": { "role": "primary", "displayName": "Dock Navy", "canonical": "oklch(23% 0.03 240)", "tonalRamp": ["#060C11", "#0A161F", "#10202E", "#1C3040", "#2C4456", "#44607A", "#6B869E", "#A6BECE"] },
+      "signal-teal": { "role": "primary", "displayName": "Signal Teal", "canonical": "oklch(55% 0.08 190)", "tonalRamp": ["#0B2E2C", "#156F6A", "#1C8C86", "#259E97", "#4FB3AC", "#80C9C3", "#B4DEDA", "#D9EEEC"] },
+      "surface-light-raised": { "role": "neutral", "displayName": "Surface Light Raised", "canonical": "oklch(99% 0.004 240)" },
+      "surface-dark": { "role": "neutral", "displayName": "Surface Dark", "canonical": "oklch(16% 0.02 240)" },
+      "status-pending": { "role": "info", "displayName": "Pending Blue", "canonical": "oklch(52% 0.09 240)" },
+      "status-shortage": { "role": "warning", "displayName": "Shortage Amber", "canonical": "oklch(62% 0.13 60)" },
+      "status-overage": { "role": "tertiary", "displayName": "Overage Violet", "canonical": "oklch(52% 0.13 300)" },
+      "status-damage": { "role": "danger", "displayName": "Damage Red", "canonical": "oklch(50% 0.16 25)" },
+      "status-success": { "role": "success", "displayName": "Completed Green", "canonical": "oklch(55% 0.12 145)" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Screen titles only (e.g. 'Transfer Orders')." },
+      "data": { "displayName": "Data / Mono", "purpose": "Document numbers, SKUs, quantities, timestamps — anything cross-checked against a physical label or scanner." }
+    },
+    "shadows": [
+      { "name": "overlay", "value": "0 8px 24px rgba(10, 22, 31, 0.24)", "purpose": "Modals, scan-confirm panel, toasts only — never cards or list items." }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Default ease-out-quint for all state transitions (hover, focus, reveal)." },
+      { "name": "duration-fast", "value": "150ms", "purpose": "Hover/press feedback." },
+      { "name": "duration-standard", "value": "250ms", "purpose": "Reveal/transition (toast in, modal in)." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "600px", "purpose": "Phone / handheld dock scanner width." },
+      { "name": "md", "value": "900px", "purpose": "Tablet dock terminal." },
+      { "name": "lg", "value": "1200px", "purpose": "Office desk monitor." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one accent action on a screen — Submit, Post Receipt, Save.",
+      "html": "<button class=\"ds-btn-primary\">Submit Receipt</button>",
+      "css": ".ds-btn-primary { background: #1C8C86; color: #0A161F; font: 500 0.8125rem/1.3 'IBM Plex Sans', -apple-system, 'Segoe UI', system-ui, sans-serif; letter-spacing: 0.02em; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; transition: background 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: #259E97; } .ds-btn-primary:focus-visible { outline: 2px solid #0A161F; outline-offset: 2px; } .ds-btn-primary:active { background: #156F6A; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Every non-primary action — View Items, Add Items, Cancel.",
+      "html": "<button class=\"ds-btn-secondary\">View Items</button>",
+      "css": ".ds-btn-secondary { background: transparent; color: #10202E; font: 500 0.8125rem/1.3 'IBM Plex Sans', -apple-system, 'Segoe UI', system-ui, sans-serif; letter-spacing: 0.02em; padding: 10px 20px; border: 1px solid #1C3040; border-radius: 6px; cursor: pointer; transition: background 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-secondary:hover { background: rgba(16, 32, 46, 0.06); } .ds-btn-secondary:focus-visible { outline: 2px solid #1C8C86; outline-offset: 2px; }"
+    },
+    {
+      "name": "Status Chip — Shortage",
+      "kind": "chip",
+      "refersTo": "status-chip-shortage",
+      "description": "One of five fixed discrepancy/status chips — always icon + color + label, never color alone.",
+      "html": "<span class=\"ds-chip ds-chip-shortage\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M12 5v14M5 12l7 7 7-7\"/></svg>Shortage</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 4px; font: 500 0.8125rem/1.3 'IBM Plex Sans', -apple-system, 'Segoe UI', system-ui, sans-serif; letter-spacing: 0.02em; padding: 4px 10px; border-radius: 999px; } .ds-chip-shortage { background: #F6E9D4; color: #C77F1B; }"
+    },
+    {
+      "name": "List Item",
+      "kind": "custom",
+      "refersTo": "list-item",
+      "description": "Default data-row pattern for Transfer Orders, History, and Pull Out line tables — flat, never a card.",
+      "html": "<div class=\"ds-list-item\"><div><div class=\"ds-list-item-title\">DOC-BC-984210</div><div class=\"ds-list-item-sub\">Downtown Flagship Store #104</div></div><span class=\"ds-chip ds-chip-shortage\">Shortage</span></div>",
+      "css": ".ds-list-item { display: flex; align-items: center; justify-content: space-between; background: #FCFDFE; border-bottom: 1px solid #D8DEE4; padding: 12px 16px; } .ds-list-item-title { font: 500 0.875rem/1.4 'IBM Plex Mono', SFMono-Regular, Consolas, monospace; color: #16222C; } .ds-list-item-sub { font: 400 0.9375rem/1.5 'IBM Plex Sans', -apple-system, 'Segoe UI', system-ui, sans-serif; color: #5B6B78; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-default",
+      "description": "Default text/number field style, including focus and error states.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Received quantity\">",
+      "css": ".ds-input { background: #FCFDFE; color: #16222C; font: 400 0.9375rem/1.5 'IBM Plex Sans', -apple-system, 'Segoe UI', system-ui, sans-serif; border: 1px solid #D8DEE4; border-radius: 4px; padding: 10px 12px; } .ds-input:focus { border-color: #1C8C86; border-width: 2px; outline: none; } .ds-input.ds-input-error { border-color: #C13B3B; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Tactical Slate Terminal",
+    "overview": "This system extends the project's own Stitch reference ('Tactical Slate Inventory') into a working product language: a dock terminal, not a dashboard. The identity lives in the chrome — a deep, tinted navy that reads the same whether it's rendered at 6am under dock floodlights or at 2pm on an office monitor — while the content underneath it stays quiet and dense, because the job being done (counting, confirming, flagging) needs the interface to disappear, not perform. Teal is the single signal color: it marks the one thing worth touching, never decoration. This system explicitly rejects the gradient hero-metric tile, the identical icon+heading card grid, and glassmorphism, and it is not a reskin of rgmc-consignment-webapp's warm, consumer-facing gold.",
+    "keyCharacteristics": [
+      "Committed navy+teal chrome over a Restrained neutral content layer",
+      "Dual theme, operator-switched, not OS-driven",
+      "A standing, mandatory semantic vocabulary for status — five named colors, each paired with an icon",
+      "Flat, bordered list rows for data; cards reserved for genuine groupings, never nested",
+      "One accent family (signal teal) carrying primary actions and selection state only"
+    ],
+    "rules": [
+      { "name": "The No Pure Ink Rule", "body": "Never #000000 or #ffffff. Every neutral is tinted toward the navy hue.", "section": "colors" },
+      { "name": "The Chrome-Carries-Identity Rule", "body": "Navy and teal are Committed in chrome and Restrained everywhere else.", "section": "colors" },
+      { "name": "The Icon-Paired Status Rule", "body": "No semantic color may be the only signal for a state; pair with icon and label.", "section": "colors" },
+      { "name": "The Tighter Scale Rule", "body": "Type scale step ratio stays 1.15-1.18, not the wider brand-surface default.", "section": "typography" },
+      { "name": "The Flat-By-Default Rule", "body": "Use a border and a surface-step instead of a shadow unless it's a modal, toast, or scan overlay.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep the chrome Committed and every content surface Restrained",
+      "Do pair every status color with a distinct icon and label",
+      "Do use flat bordered list rows for data; cards only for genuine groupings",
+      "Do use IBM Plex Mono for document numbers, item codes, quantities, timestamps",
+      "Do tint every neutral toward the navy hue"
+    ],
+    "donts": [
+      "Don't build gradient hero-metric tiles, identical icon+heading card grids, or glassmorphism",
+      "Don't reskin this as rgmc-consignment-webapp's warm gold theme",
+      "Don't use border-left/border-right accent stripes as a status signal",
+      "Don't use a sixth ad hoc status color",
+      "Don't nest a card inside a card",
+      "Don't add decorative motion — state changes only, 150-250ms ease-out",
+      "Don't use #000000 or #ffffff anywhere"
+    ]
+  }
+}

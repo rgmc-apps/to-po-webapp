@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Build output — Docker runs npm run build; dist/ not needed in git
+dist/
+dist-ssr/
+dev-dist/
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# Vite / env — never commit, including local overrides
+.env
+.env.local
+.env.*.local
+.env.production
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+desktop.ini
+*.suo
+*.user
+.vscode/
+.idea/
+
+# Claude Code / skill session files
+.claude/
+.claude-plugin/
+handoff.md
+fable-suggestions.md
+credentials.txt
+_session_artifacts/
