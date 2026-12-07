@@ -245,7 +245,9 @@ Flat by default, tonal layering instead of shadow for most depth. The distinctio
 - **Error:** border shifts to Damage Red; error text below the field in Label typography, Damage Red.
 
 ### Navigation
-- **Style:** Dock Navy background (both themes — chrome doesn't flip with content theme, it's always the Committed identity color), Label typography, uppercase-free (sentence case). Active item underlined/filled in Signal Teal, inactive items in Text Dark Muted. Top bar on desktop/tablet widths, same chrome collapses to a header-only bar with the four Home actions as a simple list on phone widths — no hidden hamburger for a 4-item menu.
+- **Style:** Dock Navy background (both themes — chrome doesn't flip with content theme, it's always the Committed identity color), Label typography, uppercase-free (sentence case). Active item underlined/filled in Signal Teal, inactive items in Text Dark Muted.
+- **Current state (as implemented):** a single header-only chrome bar with the four Home actions as a stacked list, identical at every viewport width — there is no separate desktop/tablet top-bar variant yet, and no breakpoint-aware nav component exists in the codebase. No hidden hamburger for a 4-item menu, by design.
+- **Open item:** a real desktop treatment (wider-screen use of the chrome, and/or more nav density for the back-office reviewer persona) has not been designed or built. Don't assume one exists elsewhere in the app; treat it as unaddressed until a future pass defines and implements it.
 
 ## 6. Do's and Don'ts
 

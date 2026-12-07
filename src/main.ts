@@ -29,6 +29,12 @@ import { useAuthStore } from './stores/auth.store';
 const pinia = createPinia();
 const app = createApp(App).use(IonicVue).use(pinia).use(router);
 
+// Must run before the first router.beforeEach resolution (router.isReady()'s
+// initial navigation, e.g. a hard reload on /app/*) — otherwise the guard
+// below sees isAuthenticated still false and bounces an authenticated
+// operator to /splash, discarding their deep-linked route.
+useAuthStore().loadFromStorage();
+
 const PUBLIC_ROUTES = ['/splash', '/login'];
 
 router.beforeEach((to) => {
@@ -45,8 +51,5 @@ router.beforeEach((to) => {
 });
 
 router.isReady().then(() => {
-  const authStore = useAuthStore();
-  authStore.loadFromStorage();
-
   app.mount('#app');
 });

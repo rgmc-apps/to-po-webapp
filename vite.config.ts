@@ -33,7 +33,7 @@ export default defineConfig(({ mode }) => {
         injectRegister: 'auto',
         includeAssets: ['static/icon.svg'],
         manifest: {
-          name: 'TO/PO Web App',
+          name: 'RGMC Transfer Order / Pull Out Web Application',
           short_name: 'TO/PO',
           description: 'RGMC Transfer Order & Pull Out Web App',
           theme_color: '#10202e',

@@ -2,8 +2,8 @@
   <ion-page>
     <ion-content class="login-content" :fullscreen="true">
       <div class="login-hero">
-        <div class="login-hero-mark">TO</div>
-        <h1 class="login-hero-title">TO/PO Web App</h1>
+        <img class="login-hero-mark" src="/static/logo.png" alt="RGMC logo" />
+        <h1 class="login-hero-title">RGMC Transfer Order / Pull Out Web Application</h1>
         <p class="login-hero-sub">Transfer Order &amp; Pull Out Terminal</p>
       </div>
 
@@ -169,18 +169,9 @@ async function onLogin(): Promise<void> {
 }
 
 .login-hero-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 64px;
+  height: 64px;
   margin-bottom: 12px;
-  border-radius: var(--app-radius-md);
-  background: var(--app-teal);
-  color: var(--app-navy-shade);
-  font-family: 'IBM Plex Mono', monospace;
-  font-weight: 600;
-  font-size: 1.0625rem;
 }
 
 .login-hero-title {

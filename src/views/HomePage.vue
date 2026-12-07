@@ -2,7 +2,7 @@
   <ion-page>
     <ion-header>
       <ion-toolbar>
-        <ion-title>TO/PO Web App</ion-title>
+        <ion-title>RGMC Transfer Order / Pull Out Web Application</ion-title>
         <ion-buttons slot="end">
           <ion-button @click="toggleTheme">
             <ion-icon :icon="isDark ? sunnyOutline : moonOutline" slot="icon-only" />
