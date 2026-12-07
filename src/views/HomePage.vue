@@ -2,14 +2,12 @@
   <ion-page>
     <ion-header>
       <ion-toolbar>
+        <ion-buttons slot="start">
+          <ion-menu-button />
+        </ion-buttons>
         <ion-title>RGMC Transfer Order / Pull Out Web Application</ion-title>
         <ion-buttons slot="end">
-          <ion-button @click="toggleTheme">
-            <ion-icon :icon="isDark ? sunnyOutline : moonOutline" slot="icon-only" />
-          </ion-button>
-          <ion-button @click="onLogout">
-            <ion-icon :icon="logOutOutline" slot="icon-only" />
-          </ion-button>
+          <ProfileMenu />
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
@@ -38,45 +36,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent } from '@ionic/vue';
-import { sunnyOutline, moonOutline, logOutOutline } from 'ionicons/icons';
-import { useRouter } from 'vue-router';
+import { IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonMenuButton, IonButton, IonContent } from '@ionic/vue';
 import { useAuthStore } from '@/stores/auth.store';
+import ProfileMenu from '@/components/ProfileMenu.vue';
 
-const router = useRouter();
 const authStore = useAuthStore();
-
-/* Operator-switched theme (PRODUCT.md: "not purely OS-preference-driven" — the same
- * person moves between a bright office and a dim dock in one shift, so this is an
- * explicit toggle persisted per-device, not derived from prefers-color-scheme). */
-const THEME_KEY = 'topo_theme';
-const isDark = ref(false);
-
-onMounted(() => {
-  const saved = localStorage.getItem(THEME_KEY);
-  isDark.value = saved === 'dark';
-  applyTheme();
-});
-
-function applyTheme(): void {
-  if (isDark.value) {
-    document.documentElement.setAttribute('data-theme', 'dark');
-  } else {
-    document.documentElement.removeAttribute('data-theme');
-  }
-}
-
-function toggleTheme(): void {
-  isDark.value = !isDark.value;
-  localStorage.setItem(THEME_KEY, isDark.value ? 'dark' : 'light');
-  applyTheme();
-}
-
-function onLogout(): void {
-  authStore.logout();
-  router.replace('/login');
-}
 </script>
 
 <style scoped>
@@ -91,14 +55,14 @@ function onLogout(): void {
 }
 
 .home-user-name {
-  font-size: 1.0625rem;
-  font-weight: 600;
+  font-size: var(--app-text-title-size);
+  font-weight: var(--app-text-title-weight);
   color: var(--app-fg);
 }
 
 .home-user-sub {
   margin-top: 2px;
-  font-size: 0.8125rem;
+  font-size: var(--app-text-label-size);
   color: var(--app-fg-muted);
 }
 
@@ -113,7 +77,6 @@ function onLogout(): void {
 .home-btn-secondary {
   --border-radius: var(--app-radius-md);
   height: 48px;
-  font-weight: 500;
 }
 
 .home-btn-secondary {

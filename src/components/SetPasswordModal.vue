@@ -10,7 +10,7 @@
             <p class="set-pw-desc">Your account doesn't have a secure password yet. Create one to continue.</p>
           </div>
 
-          <ion-item class="pw-field" lines="full">
+          <ion-item class="form-field" lines="full">
             <ion-label position="stacked">New Password</ion-label>
             <ion-input
               v-model="newPassword"
@@ -25,7 +25,7 @@
             </ion-button>
           </ion-item>
 
-          <ion-item class="pw-field" lines="full">
+          <ion-item class="form-field" lines="full">
             <ion-label position="stacked">Confirm Password</ion-label>
             <ion-input
               v-model="confirmPassword"
@@ -158,42 +158,40 @@ function cancel(): void {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: rgba(28, 140, 134, 0.16);
+  background: rgba(var(--ion-color-primary-rgb), 0.16);
   border: 2px solid var(--app-teal);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: var(--app-text-headline-size);
+  font-weight: var(--app-text-headline-weight);
   color: var(--app-teal-tint);
 }
 
 .set-pw-title {
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: var(--app-text-headline-size);
+  font-weight: var(--app-text-headline-weight);
   color: var(--app-surface-raised);
   margin: 0;
 }
 
 .set-pw-name {
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-size: var(--app-text-label-size);
+  font-weight: var(--app-text-label-weight);
   color: var(--app-teal-tint);
   margin: 0;
 }
 
 .set-pw-desc {
-  font-size: 0.8125rem;
+  font-size: var(--app-text-label-size);
   color: var(--app-fg-muted);
   margin: 4px 0 0;
   max-width: 280px;
 }
 
-.pw-field {
+/* Tighter rhythm than the default .form-field spacing — a compact two-field modal, not a long form */
+.form-field {
   width: 100%;
-  --background: var(--app-surface-raised);
-  --border-color: var(--app-border);
-  border-radius: var(--app-radius-sm);
   margin-bottom: 4px;
 }
 
@@ -201,8 +199,8 @@ function cancel(): void {
   width: 100%;
   padding: 8px 10px;
   border-radius: var(--app-radius-sm);
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-size: var(--app-text-label-size);
+  font-weight: var(--app-text-label-weight);
   margin: 8px 0 0;
   background: var(--app-status-damage-pale);
   color: var(--app-status-damage);
@@ -221,6 +219,6 @@ function cancel(): void {
 
 .cancel-btn {
   color: var(--app-fg-muted);
-  font-size: 0.8125rem;
+  font-size: var(--app-text-label-size);
 }
 </style>

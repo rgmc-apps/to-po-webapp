@@ -6,6 +6,9 @@
           <ion-back-button default-href="/app/pull-out" />
         </ion-buttons>
         <ion-title>Review &amp; Submit</ion-title>
+        <ion-buttons slot="end">
+          <ProfileMenu />
+        </ion-buttons>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
@@ -54,6 +57,7 @@ import {
 import { useRouter } from 'vue-router';
 import { usePullOutStore } from '@/stores/pullOut.store';
 import { formatCurrency } from '@/utils/format';
+import ProfileMenu from '@/components/ProfileMenu.vue';
 
 const router = useRouter();
 const pullOut = usePullOutStore();
@@ -73,6 +77,7 @@ async function onSubmit() {
 </script>
 
 <style scoped>
-.line-totals { text-align: right; font-size: 0.8125rem; }
-.error-text { color: var(--app-status-damage); font-size: 0.875rem; margin: 8px 4px; }
+.line-totals { text-align: right; font-size: var(--app-text-label-size); }
+/* DESIGN.md Inputs/Fields: "error text below the field in Label typography, Damage Red" */
+.error-text { color: var(--app-status-damage); font-size: var(--app-text-label-size); font-weight: var(--app-text-label-weight); margin: 8px 4px; }
 </style>

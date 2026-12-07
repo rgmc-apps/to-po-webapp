@@ -8,7 +8,7 @@
       </div>
 
       <div class="login-form-wrap">
-        <ion-item class="login-field" lines="full">
+        <ion-item class="form-field" lines="full">
           <ion-label position="stacked">Company</ion-label>
           <ion-select
             v-model="selectedCompanyId"
@@ -22,7 +22,7 @@
           </ion-select>
         </ion-item>
 
-        <ion-item class="login-field" lines="full">
+        <ion-item class="form-field" lines="full">
           <ion-label position="stacked">Brand</ion-label>
           <ion-select
             v-model="selectedBrandId"
@@ -36,7 +36,7 @@
           </ion-select>
         </ion-item>
 
-        <ion-item class="login-field" lines="full">
+        <ion-item class="form-field" lines="full">
           <ion-label position="stacked">Username</ion-label>
           <ion-input
             v-model="username"
@@ -46,7 +46,7 @@
           />
         </ion-item>
 
-        <ion-item class="login-field" lines="full">
+        <ion-item class="form-field" lines="full">
           <ion-label position="stacked">Password</ion-label>
           <ion-input
             ref="passwordInputRef"
@@ -176,14 +176,15 @@ async function onLogin(): Promise<void> {
 
 .login-hero-title {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-size: var(--app-text-display-size);
+  font-weight: var(--app-text-display-weight);
+  line-height: var(--app-text-display-leading);
 }
 
 .login-hero-sub {
   margin: 4px 0 0;
-  font-size: 0.8125rem;
-  letter-spacing: 0.02em;
+  font-size: var(--app-text-label-size);
+  letter-spacing: var(--app-text-label-tracking);
   color: var(--app-teal-tint);
 }
 
@@ -193,16 +194,9 @@ async function onLogin(): Promise<void> {
   padding: 24px 20px 40px;
 }
 
-.login-field {
-  --background: var(--app-surface-raised);
-  --border-color: var(--app-border);
-  margin-bottom: 12px;
-  border-radius: var(--app-radius-sm);
-}
-
 .login-reminder {
   margin: 4px 0 16px;
-  font-size: 0.8125rem;
+  font-size: var(--app-text-label-size);
   color: var(--app-fg-muted);
 }
 
@@ -212,12 +206,11 @@ async function onLogin(): Promise<void> {
   border-radius: var(--app-radius-sm);
   background: var(--app-status-damage-pale);
   color: var(--app-status-damage);
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-size: var(--app-text-label-size);
+  font-weight: var(--app-text-label-weight);
 }
 
 .login-submit {
   --border-radius: var(--app-radius-md);
-  font-weight: 500;
 }
 </style>

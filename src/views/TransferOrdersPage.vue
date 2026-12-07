@@ -3,20 +3,23 @@
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start">
-          <ion-back-button default-href="/app/home" />
+          <ion-menu-button />
         </ion-buttons>
         <ion-title>Transfer Orders</ion-title>
+        <ion-buttons slot="end">
+          <ProfileMenu />
+        </ion-buttons>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
-      <ion-item>
+      <ion-item class="form-field" lines="full">
         <ion-label>Customer / Store</ion-label>
         <ion-select v-model="selectedLocationCode" interface="popover" placeholder="Select store">
           <ion-select-option v-for="s in stores" :key="s.id" :value="s.locationCode">{{ s.name }}</ion-select-option>
         </ion-select>
       </ion-item>
 
-      <ion-item>
+      <ion-item class="form-field" lines="full">
         <ion-label>Receive Date</ion-label>
         <ion-datetime-button datetime="receiveDate" />
       </ion-item>
@@ -24,72 +27,73 @@
         <ion-datetime id="receiveDate" presentation="date" v-model="selectedDate" />
       </ion-modal>
 
-      <div v-if="transferOrders.isLoading" class="state-msg">
-        <ion-spinner name="crescent" color="primary" /> Loading deliveries…
-      </div>
-      <div v-else-if="transferOrders.error" class="state-msg error">{{ transferOrders.error }}</div>
-      <div v-else-if="!selectedLocationCode || !selectedDate" class="state-msg">
-        Select a store and receive date to see incoming deliveries.
-      </div>
-      <div v-else-if="transferOrders.headers.length === 0" class="state-msg">
-        No deliveries found for this store and date.
-      </div>
+      <transition name="state-fade" mode="out-in">
+        <div v-if="transferOrders.isLoading" key="loading" class="state-msg">
+          <ion-spinner name="crescent" color="primary" /> Loading deliveries…
+        </div>
+        <div v-else-if="transferOrders.error" key="error" class="state-msg error">{{ transferOrders.error }}</div>
+        <div v-else-if="!selectedLocationCode || !selectedDate" key="prompt" class="state-msg">
+          Select a store and receive date to see incoming deliveries.
+        </div>
+        <div v-else-if="transferOrders.headers.length === 0" key="empty" class="state-msg">
+          No deliveries found for this store and date.
+        </div>
 
-      <div v-else class="row-list">
-        <div v-for="h in transferOrders.headers" :key="h.id" class="row-item">
-          <div class="row-main">
-            <div class="row-doc data-mono">{{ h.externalDocumentNo || h.no }}</div>
-            <div class="row-sub">{{ h.transferFromName }}</div>
-            <div class="row-qty data-mono">
-              {{ totalQty(h.id) === null ? '—' : `${totalQty(h.id)} units` }}
+        <div v-else key="list" class="row-list">
+          <div v-for="h in transferOrders.headers" :key="h.id" class="row-item">
+            <div class="row-main">
+              <div class="row-doc data-mono">{{ h.externalDocumentNo || h.no }}</div>
+              <div class="row-sub">{{ h.transferFromName }}</div>
+              <div class="row-qty data-mono">
+                {{ totalQty(h.id) === null ? '—' : `${totalQty(h.id)} units` }}
+              </div>
+            </div>
+
+            <div class="row-controls">
+              <ion-select
+                v-model="rowDiscrepancy[h.id]"
+                interface="popover"
+                class="row-discrepancy"
+                :disabled="submittedIds.has(h.id)"
+              >
+                <ion-select-option v-for="d in DISCREPANCY_VALUES" :key="d" :value="d">{{ d }}</ion-select-option>
+              </ion-select>
+
+              <ion-chip v-if="submittedIds.has(h.id)" class="status-completed">
+                <ion-icon :icon="checkmarkCircleOutline" />
+                <ion-label>Submitted</ion-label>
+              </ion-chip>
+
+              <ion-button
+                fill="outline"
+                :router-link="`/app/transfer-orders/${h.id}/receive`"
+                :disabled="submittedIds.has(h.id)"
+              >View Items</ion-button>
+
+              <ion-button
+                :disabled="submittedIds.has(h.id) || submittingId === h.id"
+                @click="quickSubmit(h)"
+              >{{ submittingId === h.id ? 'Submitting…' : 'Submit' }}</ion-button>
             </div>
           </div>
-
-          <div class="row-controls">
-            <ion-select
-              v-model="rowDiscrepancy[h.id]"
-              interface="popover"
-              class="row-discrepancy"
-              :disabled="submittedIds.has(h.id)"
-            >
-              <ion-select-option v-for="d in DISCREPANCY_VALUES" :key="d" :value="d">{{ d }}</ion-select-option>
-            </ion-select>
-
-            <ion-chip v-if="submittedIds.has(h.id)" class="status-completed">
-              <ion-icon :icon="checkmarkCircleOutline" />
-              <ion-label>Submitted</ion-label>
-            </ion-chip>
-
-            <ion-button
-              fill="outline"
-              size="small"
-              :router-link="`/app/transfer-orders/${h.id}/receive`"
-              :disabled="submittedIds.has(h.id)"
-            >View Items</ion-button>
-
-            <ion-button
-              size="small"
-              :disabled="submittedIds.has(h.id) || submittingId === h.id"
-              @click="quickSubmit(h)"
-            >{{ submittingId === h.id ? 'Submitting…' : 'Submit' }}</ion-button>
-          </div>
         </div>
-      </div>
+      </transition>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
 import {
-  IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton,
+  IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonMenuButton,
   IonItem, IonLabel, IonSelect, IonSelectOption, IonDatetimeButton, IonModal, IonDatetime,
-  IonSpinner, IonButton, IonChip, IonIcon, toastController,
+  IonSpinner, IonButton, IonChip, IonIcon, toastController, alertController,
 } from '@ionic/vue';
 import { checkmarkCircleOutline } from 'ionicons/icons';
 import { ref, watch, reactive } from 'vue';
 import type { Store, TransferHeader, DiscrepancyType } from '@/types';
 import { ApiService } from '@/services/api.service';
 import { useTransferOrdersStore } from '@/stores/transferOrders.store';
+import ProfileMenu from '@/components/ProfileMenu.vue';
 
 const DISCREPANCY_VALUES: DiscrepancyType[] = ['None', 'Shortage', 'Overage', 'Damaged', 'WrongItem'];
 
@@ -123,13 +127,46 @@ function totalQty(headerId: string): number | null {
 }
 
 /** List-level shortcut: posts the receipt straight from this row using only the
- * quick-flag discrepancy dropdown and no comment. The full Receive Items screen
- * is the detailed path (per-line received qty + comment); this is the "nothing
- * to check, just confirm it" path. */
+ * quick-flag discrepancy dropdown. The full Receive Items screen is the detailed
+ * path (per-line received qty + comment); this is the "nothing to check, just
+ * confirm it" path — so its safety net is a reason-for-discrepancy prompt plus
+ * an explicit confirm, not full quantity validation (there's no qty input here). */
 async function quickSubmit(h: TransferHeader): Promise<void> {
+  const docLabel = h.externalDocumentNo || h.no;
+  const discrepancy = rowDiscrepancy[h.id] ?? 'None';
+
+  let comment = '';
+  if (discrepancy !== 'None') {
+    const reasonAlert = await alertController.create({
+      header: 'Describe the discrepancy',
+      message: `A brief reason is required to flag "${discrepancy}" for ${docLabel}.`,
+      inputs: [{ name: 'comment', type: 'text', placeholder: 'e.g. 2 units short, box damaged in transit' }],
+      buttons: [{ text: 'Cancel', role: 'cancel' }, { text: 'Continue', role: 'confirm' }],
+    });
+    await reasonAlert.present();
+    const { role, data } = await reasonAlert.onDidDismiss();
+    if (role !== 'confirm') return;
+    comment = (data?.values?.comment ?? '').trim();
+    if (!comment) {
+      (await toastController.create({
+        message: 'A reason is required to submit a discrepancy.', duration: 2500, color: 'warning',
+      })).present();
+      return;
+    }
+  }
+
+  const confirmAlert = await alertController.create({
+    header: 'Submit receipt?',
+    message: `This posts a real Business Central transfer receipt for ${docLabel} and cannot be undone.`,
+    buttons: [{ text: 'Cancel', role: 'cancel' }, { text: 'Submit', role: 'confirm' }],
+  });
+  await confirmAlert.present();
+  const { role: confirmRole } = await confirmAlert.onDidDismiss();
+  if (confirmRole !== 'confirm') return;
+
   submittingId.value = h.id;
   try {
-    await ApiService.postTransferReceipt(h.no, rowDiscrepancy[h.id] ?? 'None', '');
+    await ApiService.postTransferReceipt(h.no, discrepancy, comment);
     submittedIds.value = new Set([...submittedIds.value, h.id]);
     (await toastController.create({ message: 'Receipt submitted.', duration: 2000, color: 'success' })).present();
   } catch (e) {
@@ -172,8 +209,8 @@ async function quickSubmit(h: TransferHeader): Promise<void> {
   gap: 12px;
   flex-wrap: wrap;
 }
-.row-doc { font-size: 0.9375rem; color: var(--app-fg); }
-.row-sub { color: var(--app-fg-muted); font-size: 0.8125rem; flex: 1; }
+.row-doc { font-size: var(--app-text-body-size); color: var(--app-fg); }
+.row-sub { color: var(--app-fg-muted); font-size: var(--app-text-label-size); flex: 1; }
 .row-qty { color: var(--app-fg-muted); }
 .row-controls {
   display: flex;

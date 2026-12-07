@@ -3,33 +3,34 @@
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start">
-          <ion-back-button default-href="/app/home" />
+          <ion-menu-button />
         </ion-buttons>
         <ion-title>Pull Out</ion-title>
+        <ion-buttons slot="end">
+          <ProfileMenu />
+        </ion-buttons>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
-      <ion-list lines="full">
-        <ion-item>
-          <ion-select label="Customer / Store" interface="action-sheet" v-model="sourceStoreNo" @ionChange="onSourceChange">
-            <ion-select-option v-for="s in stores" :key="s.id" :value="s.no">{{ s.name }}</ion-select-option>
-          </ion-select>
-        </ion-item>
+      <ion-item class="form-field" lines="full">
+        <ion-select label="Customer / Store" interface="action-sheet" v-model="sourceStoreNo" @ionChange="onSourceChange">
+          <ion-select-option v-for="s in stores" :key="s.id" :value="s.no">{{ s.name }}</ion-select-option>
+        </ion-select>
+      </ion-item>
 
-        <ion-item>
-          <ion-label>Requested Date</ion-label>
-          <ion-datetime-button datetime="requestedDate" slot="end" />
-        </ion-item>
-        <ion-modal :keep-contents-mounted="true">
-          <ion-datetime id="requestedDate" presentation="date" v-model="requestedDate" />
-        </ion-modal>
+      <ion-item class="form-field" lines="full">
+        <ion-label>Requested Date</ion-label>
+        <ion-datetime-button datetime="requestedDate" slot="end" />
+      </ion-item>
+      <ion-modal :keep-contents-mounted="true">
+        <ion-datetime id="requestedDate" presentation="date" v-model="requestedDate" />
+      </ion-modal>
 
-        <ion-item>
-          <ion-select label="Transfer To" interface="action-sheet" v-model="transferToStoreNo">
-            <ion-select-option v-for="s in stores" :key="s.id" :value="s.no">{{ s.name }}</ion-select-option>
-          </ion-select>
-        </ion-item>
-      </ion-list>
+      <ion-item class="form-field" lines="full">
+        <ion-select label="Transfer To" interface="action-sheet" v-model="transferToStoreNo">
+          <ion-select-option v-for="s in stores" :key="s.id" :value="s.no">{{ s.name }}</ion-select-option>
+        </ion-select>
+      </ion-item>
 
       <div class="action-row">
         <ion-button fill="outline" expand="block" @click="showAddItem = true">Add Items</ion-button>
@@ -77,7 +78,7 @@
       </ion-header>
       <ion-content class="ion-padding">
         <template v-if="!pickedItem">
-          <ion-list lines="full">
+          <ion-list v-if="itemResults.length" lines="full">
             <ion-item v-for="it in itemResults" :key="it.id" button @click="pickedItem = it">
               <ion-label>
                 <h3>{{ it.displayName }}</h3>
@@ -89,19 +90,17 @@
           <p v-if="itemQuery.trim().length >= 2 && !itemResults.length" class="empty-hint">No items found.</p>
         </template>
         <template v-else>
-          <ion-list lines="full">
-            <ion-item>
-              <ion-label><h3>{{ pickedItem.displayName }}</h3><p class="data-mono">{{ pickedItem.number }}</p></ion-label>
-            </ion-item>
-            <ion-item v-if="bins.length">
-              <ion-select label="Bin" interface="action-sheet" v-model="pickedBinCode">
-                <ion-select-option v-for="b in bins" :key="b.id" :value="b.code">{{ b.code }} — {{ b.description }}</ion-select-option>
-              </ion-select>
-            </ion-item>
-            <ion-item>
-              <ion-input label="Quantity" type="number" v-model.number="pickedQty" />
-            </ion-item>
-          </ion-list>
+          <ion-item class="form-field" lines="full">
+            <ion-label><h3>{{ pickedItem.displayName }}</h3><p class="data-mono">{{ pickedItem.number }}</p></ion-label>
+          </ion-item>
+          <ion-item v-if="bins.length" class="form-field" lines="full">
+            <ion-select label="Bin" interface="action-sheet" v-model="pickedBinCode">
+              <ion-select-option v-for="b in bins" :key="b.id" :value="b.code">{{ b.code }} — {{ b.description }}</ion-select-option>
+            </ion-select>
+          </ion-item>
+          <ion-item class="form-field" lines="full">
+            <ion-input label="Quantity" type="number" v-model.number="pickedQty" />
+          </ion-item>
           <ion-button expand="block" color="primary" :disabled="!pickedQty || pickedQty <= 0" @click="confirmAddItem">
             Add to List
           </ion-button>
@@ -120,7 +119,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import {
-  IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton,
+  IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonMenuButton,
   IonList, IonItem, IonLabel, IonNote, IonSelect, IonSelectOption, IonButton, IonIcon,
   IonInput, IonDatetime, IonDatetimeButton, IonModal, IonSearchbar,
 } from '@ionic/vue';
@@ -130,6 +129,7 @@ import { usePullOutStore } from '@/stores/pullOut.store';
 import { ApiService } from '@/services/api.service';
 import { formatCurrency } from '@/utils/format';
 import ScanModal from '@/components/ScanModal.vue';
+import ProfileMenu from '@/components/ProfileMenu.vue';
 import type { Store, Item, Bin } from '@/types';
 
 const router = useRouter();
@@ -222,8 +222,8 @@ function goToReview() {
 <style scoped>
 .action-row { display: flex; gap: var(--app-spacing-sm, 8px); margin: 12px 0; }
 .action-row ion-button { flex: 1; }
-.section-label { font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.02em; color: var(--app-fg-muted); margin: 16px 0 4px; }
-.empty-hint { color: var(--app-fg-muted); font-size: 0.9375rem; padding: 8px 4px; }
-.qty-price { font-size: 0.8125rem; }
+.section-label { font-size: var(--app-text-label-size); font-weight: var(--app-text-label-weight); letter-spacing: var(--app-text-label-tracking); color: var(--app-fg-muted); margin: 16px 0 4px; }
+.empty-hint { color: var(--app-fg-muted); font-size: var(--app-text-body-size); padding: 8px 4px; }
+.qty-price { font-size: var(--app-text-label-size); }
 .submit-btn { margin-top: 20px; }
 </style>

@@ -1,22 +1,25 @@
 /* TO/PO Web App — "The Tactical Slate Terminal" theme. Tokens sourced from DESIGN.md; do not hand-tune
-   a value here without updating DESIGN.md's frontmatter first (it is the canonical source). */
+   a value here without updating DESIGN.md's frontmatter first (it is the canonical source).
+   Chrome/accent recolored from navy+teal to forest-green+green, based on the RGMC logo mark;
+   the retired teal was reassigned to the "Completed" status role (see Success block below) so the
+   new green accent never competes with a status color. */
 
 :root {
-  /* Primary: Signal Teal (the one accent — see DESIGN.md "Chrome-Carries-Identity Rule") */
-  --ion-color-primary: #1c8c86;
-  --ion-color-primary-rgb: 28, 140, 134;
-  --ion-color-primary-contrast: #0a161f;
-  --ion-color-primary-contrast-rgb: 10, 22, 31;
-  --ion-color-primary-shade: #156f6a;
-  --ion-color-primary-tint: #259e97;
+  /* Primary: Signal Green (the one accent, from the logo — see DESIGN.md "Chrome-Carries-Identity Rule") */
+  --ion-color-primary: #3da35e;
+  --ion-color-primary-rgb: 61, 163, 94;
+  --ion-color-primary-contrast: #0a1f14;
+  --ion-color-primary-contrast-rgb: 10, 31, 20;
+  --ion-color-primary-shade: #2d7d48;
+  --ion-color-primary-tint: #4cb56e;
 
-  /* Secondary: Dock Navy (the chrome color) */
-  --ion-color-secondary: #10202e;
-  --ion-color-secondary-rgb: 16, 32, 46;
+  /* Secondary: Dock Forest (the chrome color, from the logo's dark green) */
+  --ion-color-secondary: #12301f;
+  --ion-color-secondary-rgb: 18, 48, 31;
   --ion-color-secondary-contrast: #f6f8fa;
   --ion-color-secondary-contrast-rgb: 246, 248, 250;
-  --ion-color-secondary-shade: #0a161f;
-  --ion-color-secondary-tint: #1c3040;
+  --ion-color-secondary-shade: #0a1f14;
+  --ion-color-secondary-tint: #1e4a32;
 
   /* Tertiary: Overage Violet (one of the five semantic status colors, kept available as an Ionic role) */
   --ion-color-tertiary: #7b5fc2;
@@ -26,13 +29,13 @@
   --ion-color-tertiary-shade: #6a4fb0;
   --ion-color-tertiary-tint: #8c73cc;
 
-  /* Success: Completed Green */
-  --ion-color-success: #2f9e58;
-  --ion-color-success-rgb: 47, 158, 88;
+  /* Success: Completed — reassigned to the retired Signal Teal hue so it never competes with the new green accent */
+  --ion-color-success: #1c8c86;
+  --ion-color-success-rgb: 28, 140, 134;
   --ion-color-success-contrast: #f6f8fa;
   --ion-color-success-contrast-rgb: 246, 248, 250;
-  --ion-color-success-shade: #268549;
-  --ion-color-success-tint: #41ab6c;
+  --ion-color-success-shade: #156f6a;
+  --ion-color-success-tint: #259e97;
 
   /* Warning: Shortage Amber */
   --ion-color-warning: #c77f1b;
@@ -74,14 +77,16 @@
   --ion-color-light-shade: #d8dee4;
   --ion-color-light-tint: #fcfdfe;
 
-  /* App tokens — mirror DESIGN.md's `colors` frontmatter 1:1 */
-  --app-navy: #10202e;
-  --app-navy-shade: #0a161f;
-  --app-navy-tint: #1c3040;
-  --app-teal: #1c8c86;
-  --app-teal-tint: #259e97;
-  --app-teal-shade: #156f6a;
-  --app-teal-pale: #d9eeec;
+  /* App tokens — mirror DESIGN.md's `colors` frontmatter 1:1.
+     Note: var names kept as app-navy-family and app-teal-family for minimal churn across
+     components; their VALUES are now Dock Forest green / Signal Green, not navy/teal. */
+  --app-navy: #12301f;
+  --app-navy-shade: #0a1f14;
+  --app-navy-tint: #1e4a32;
+  --app-teal: #3da35e;
+  --app-teal-tint: #4cb56e;
+  --app-teal-shade: #2d7d48;
+  --app-teal-pale: #dff3e4;
 
   --app-surface: #f4f6f8;
   --app-surface-raised: #fcfdfe;
@@ -97,8 +102,36 @@
   --app-status-overage-pale: #eae3f7;
   --app-status-damage: #c13b3b;
   --app-status-damage-pale: #f6ded4;
-  --app-status-completed: #2f9e58;
-  --app-status-completed-pale: #dff0e5;
+  --app-status-completed: #1c8c86;
+  --app-status-completed-pale: #d9eeec;
+
+  /* Typography scale — DESIGN.md's 6 named roles (display/headline/title/body/label/data),
+     centralized here so every component pulls from one source instead of repeating literals.
+     Pair with the global IBM Plex Sans (body text) / .data-mono (IBM Plex Mono, Data role). */
+  --app-text-display-size: 1.5rem;
+  --app-text-display-weight: 600;
+  --app-text-display-leading: 1.2;
+
+  --app-text-headline-size: 1.25rem;
+  --app-text-headline-weight: 600;
+  --app-text-headline-leading: 1.25;
+
+  --app-text-title-size: 1.0625rem;
+  --app-text-title-weight: 600;
+  --app-text-title-leading: 1.3;
+
+  --app-text-body-size: 0.9375rem;
+  --app-text-body-weight: 400;
+  --app-text-body-leading: 1.5;
+
+  --app-text-label-size: 0.8125rem;
+  --app-text-label-weight: 500;
+  --app-text-label-leading: 1.3;
+  --app-text-label-tracking: 0.02em;
+
+  --app-text-data-size: 0.875rem;
+  --app-text-data-weight: 500;
+  --app-text-data-leading: 1.4;
 
   /* Sharp, confident radii — see DESIGN.md Components > Buttons ("not pill-shaped") */
   --app-radius-sm: 4px;
@@ -120,12 +153,12 @@
   --app-border: #24333f;
   --app-fg: #e7edf2;
   --app-fg-muted: #8ca0af;
-  --app-teal-pale: rgba(28, 140, 134, 0.18);
+  --app-teal-pale: rgba(61, 163, 94, 0.18);
   --app-status-pending-pale: rgba(62, 124, 177, 0.18);
   --app-status-shortage-pale: rgba(199, 127, 27, 0.18);
   --app-status-overage-pale: rgba(123, 95, 194, 0.18);
   --app-status-damage-pale: rgba(193, 59, 59, 0.18);
-  --app-status-completed-pale: rgba(47, 158, 88, 0.18);
+  --app-status-completed-pale: rgba(28, 140, 134, 0.18);
 
   --ion-background-color: var(--app-surface);
   --ion-text-color: var(--app-fg);
@@ -140,10 +173,13 @@ ion-toolbar {
   --border-color: var(--app-navy-tint);
 }
 
+/* Toolbar titles are DESIGN.md's "Headline" role (section headers within a screen) */
 ion-toolbar ion-title {
   color: var(--app-header-color);
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-size: var(--app-text-headline-size);
+  font-weight: var(--app-text-headline-weight);
+  line-height: var(--app-text-headline-leading);
+  letter-spacing: normal;
 }
 
 ion-toolbar ion-button,
@@ -178,10 +214,23 @@ ion-datetime-button {
   --highlight-color-focused: var(--app-teal);
 }
 
+/* DESIGN.md Inputs/Fields — shared across every form in the app (Login, filters, discrepancy/
+   comment entry, Add Item modal), not just the one screen that happened to style it first.
+   Use as: <ion-item class="form-field" lines="full">. */
+.form-field {
+  margin-bottom: 12px;
+  border-radius: var(--app-radius-sm);
+}
+.form-field:last-child {
+  margin-bottom: 0;
+}
+
+/* DESIGN.md Buttons: "Label typography" */
 ion-button {
   --border-radius: var(--app-radius-md);
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-size: var(--app-text-label-size);
+  font-weight: var(--app-text-label-weight);
+  letter-spacing: var(--app-text-label-tracking);
   text-transform: none;
 }
 
@@ -197,8 +246,9 @@ ion-chip {
   --background: var(--app-teal-pale);
   --color: var(--app-teal-shade);
   border-radius: var(--app-radius-chip);
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-size: var(--app-text-label-size);
+  font-weight: var(--app-text-label-weight);
+  letter-spacing: var(--app-text-label-tracking);
 }
 
 ion-chip.status-pending { --background: var(--app-status-pending-pale); --color: var(--app-status-pending); }
@@ -214,8 +264,38 @@ ion-spinner {
 /* Document numbers, SKUs, quantities, timestamps — DESIGN.md Typography "Data/Mono" role */
 .data-mono {
   font-family: 'IBM Plex Mono', SFMono-Regular, Consolas, monospace;
-  font-weight: 500;
+  font-weight: var(--app-text-data-weight);
+  line-height: var(--app-text-data-leading);
   font-variant-numeric: tabular-nums;
+}
+
+/* Shared Vue <transition> hooks — state swaps (loading -> content, error, empty)
+   per DESIGN.md's motion law: 150-250ms, ease-out, no bounce/elastic. */
+.state-fade-enter-active {
+  transition: opacity 200ms cubic-bezier(0.25, 1, 0.5, 1), transform 200ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.state-fade-leave-active {
+  transition: opacity 150ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.state-fade-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.state-fade-leave-to {
+  opacity: 0;
+}
+
+/* Bottom sheet-style panels (e.g. ScanModal's confirm/not-found panel). */
+.sheet-up-enter-active {
+  transition: opacity 200ms cubic-bezier(0.25, 1, 0.5, 1), transform 200ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.sheet-up-leave-active {
+  transition: opacity 150ms cubic-bezier(0.25, 1, 0.5, 1), transform 150ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.sheet-up-enter-from,
+.sheet-up-leave-to {
+  opacity: 0;
+  transform: translateY(16px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -233,7 +313,7 @@ ion-spinner {
 }
 
 ion-content::part(scroll) {
-  max-width: 720px;
+  max-width: 960px;
   margin-left: auto;
   margin-right: auto;
 }

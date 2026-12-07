@@ -31,6 +31,7 @@ desktop.ini
 # Claude Code / skill session files
 .claude/
 .claude-plugin/
+.impeccable/
 handoff.md
 fable-suggestions.md
 credentials.txt

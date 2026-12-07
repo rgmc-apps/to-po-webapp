@@ -6,6 +6,9 @@
           <ion-back-button default-href="/app/transfer-orders" />
         </ion-buttons>
         <ion-title class="data-mono">{{ header?.externalDocumentNo ?? header?.no ?? 'Receive Items' }}</ion-title>
+        <ion-buttons slot="end">
+          <ProfileMenu />
+        </ion-buttons>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
@@ -19,35 +22,39 @@
           <div class="row-sub">Receipt date: {{ header.receiptDate }}</div>
         </div>
 
-        <div v-if="isLoadingLines" class="state-msg"><ion-spinner name="crescent" color="primary" /> Loading items…</div>
+        <transition name="state-fade" mode="out-in">
+          <div v-if="isLoadingLines" key="loading" class="state-msg">
+            <ion-spinner name="crescent" color="primary" /> Loading items…
+          </div>
 
-        <div v-else class="row-list">
-          <div v-for="line in lines" :key="line.id" class="row-item">
-            <div class="row-main">
-              <div class="data-mono">{{ line.itemNo }}</div>
-              <div class="row-sub">{{ line.description }}</div>
-            </div>
-            <div class="row-main">
-              <div class="data-mono">Qty: {{ line.quantity }}</div>
-              <ion-input
-                type="number"
-                label="Received"
-                label-placement="stacked"
-                v-model.number="receivedQty[line.id]"
-                class="received-input"
-              />
+          <div v-else key="list" class="row-list">
+            <div v-for="line in lines" :key="line.id" class="row-item">
+              <div class="row-main">
+                <div class="data-mono">{{ line.itemNo }}</div>
+                <div class="row-sub">{{ line.description }}</div>
+              </div>
+              <div class="row-main">
+                <div class="data-mono">Qty: {{ line.quantity }}</div>
+                <ion-input
+                  type="number"
+                  label="Received"
+                  label-placement="stacked"
+                  v-model.number="receivedQty[line.id]"
+                  class="received-input"
+                />
+              </div>
             </div>
           </div>
-        </div>
+        </transition>
 
-        <ion-item>
+        <ion-item class="form-field" lines="full">
           <ion-label>Discrepancy</ion-label>
           <ion-select v-model="discrepancyType" interface="popover">
             <ion-select-option v-for="d in DISCREPANCY_VALUES" :key="d" :value="d">{{ d }}</ion-select-option>
           </ion-select>
         </ion-item>
 
-        <ion-item>
+        <ion-item class="form-field" lines="full">
           <ion-textarea label="Comment" label-placement="stacked" v-model="comment" auto-grow placeholder="Optional notes" />
         </ion-item>
 
@@ -70,6 +77,7 @@ import { useRoute, useRouter } from 'vue-router';
 import type { DiscrepancyType } from '@/types';
 import { ApiService } from '@/services/api.service';
 import { useTransferOrdersStore } from '@/stores/transferOrders.store';
+import ProfileMenu from '@/components/ProfileMenu.vue';
 
 const DISCREPANCY_VALUES: DiscrepancyType[] = ['None', 'Shortage', 'Overage', 'Damaged', 'WrongItem'];
 
@@ -177,6 +185,6 @@ async function submitReceipt(): Promise<void> {
   gap: 8px;
 }
 .row-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.row-sub { color: var(--app-fg-muted); font-size: 0.8125rem; }
+.row-sub { color: var(--app-fg-muted); font-size: var(--app-text-label-size); }
 .received-input { max-width: 110px; text-align: right; }
 </style>

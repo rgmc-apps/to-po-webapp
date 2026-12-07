@@ -14,7 +14,7 @@ An operational companion to BC's Transfer Order / Pull Out documents — lets fl
 
 ## Brand Personality
 
-Industrial, utilitarian, precise, no-nonsense. Reference: the project's own "Tactical Slate Inventory" Stitch design direction — dark navy/slate surfaces, teal accents, terminal-like density, nothing decorative. Not SaaS-cheerful, not consumer-warm.
+Industrial, utilitarian, precise, no-nonsense. Reference: the project's own "Tactical Slate Inventory" Stitch design direction, with its navy/teal chrome recolored to a dark forest-green/signal-green pair sourced from the RGMC logo — terminal-like density, nothing decorative. Not SaaS-cheerful, not consumer-warm.
 
 ## Anti-references
 

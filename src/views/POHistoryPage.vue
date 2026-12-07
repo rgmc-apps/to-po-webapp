@@ -3,9 +3,12 @@
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start">
-          <ion-back-button default-href="/app/home" />
+          <ion-menu-button />
         </ion-buttons>
         <ion-title>Pull Out History</ion-title>
+        <ion-buttons slot="end">
+          <ProfileMenu />
+        </ion-buttons>
       </ion-toolbar>
     </ion-header>
     <ion-content>
@@ -13,47 +16,50 @@
         <ion-refresher-content></ion-refresher-content>
       </ion-refresher>
 
-      <div v-if="isLoading" class="state-pad">
-        <ion-spinner name="crescent" color="primary" />
-      </div>
+      <transition name="state-fade" mode="out-in">
+        <div v-if="isLoading" key="loading" class="state-pad">
+          <ion-spinner name="crescent" color="primary" />
+        </div>
 
-      <div v-else-if="error" class="state-pad">
-        <p>{{ error }}</p>
-        <ion-button fill="outline" size="small" @click="load">Retry</ion-button>
-      </div>
+        <div v-else-if="error" key="error" class="state-pad">
+          <p>{{ error }}</p>
+          <ion-button fill="outline" size="small" @click="load">Retry</ion-button>
+        </div>
 
-      <div v-else-if="groups.length === 0" class="state-pad">
-        <p>No pull out requests yet.</p>
-      </div>
+        <div v-else-if="groups.length === 0" key="empty" class="state-pad">
+          <p>No pull out requests yet.</p>
+        </div>
 
-      <template v-else>
-        <div v-for="group in groups" :key="group.key">
-          <div class="group-header">{{ group.label }}</div>
-          <div v-for="entry in group.entries" :key="entry.key" class="list-item">
-            <div class="entry-main">
-              <div class="data-mono entry-ref">{{ entry.referenceNo }}</div>
-              <div class="entry-summary">{{ entry.summary }}</div>
+        <div v-else key="list" class="group-list">
+          <div v-for="group in groups" :key="group.key">
+            <div class="group-header">{{ group.label }}</div>
+            <div v-for="entry in group.entries" :key="entry.key" class="list-item">
+              <div class="entry-main">
+                <div class="data-mono entry-ref">{{ entry.referenceNo }}</div>
+                <div class="entry-summary">{{ entry.summary }}</div>
+              </div>
+              <ion-chip :class="`status-${entry.statusVariant}`">
+                <ion-icon :icon="entry.statusIcon" />
+                <span>{{ entry.statusLabel }}</span>
+              </ion-chip>
             </div>
-            <ion-chip :class="`status-${entry.statusVariant}`">
-              <ion-icon :icon="entry.statusIcon" />
-              <span>{{ entry.statusLabel }}</span>
-            </ion-chip>
           </div>
         </div>
-      </template>
+      </transition>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
 import {
-  IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton,
+  IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonMenuButton,
   IonChip, IonIcon, IonSpinner, IonButton, IonRefresher, IonRefresherContent,
 } from '@ionic/vue';
 import { checkmarkCircleOutline, timeOutline, paperPlaneOutline } from 'ionicons/icons';
 import { ref, onMounted } from 'vue';
 import { ApiService, ApiError } from '@/services/api.service';
 import type { PullOutHeader, PullOutStatus, Store } from '@/types';
+import ProfileMenu from '@/components/ProfileMenu.vue';
 
 type StatusVariant = 'pending' | 'completed';
 
@@ -81,7 +87,9 @@ const groups = ref<Group[]>([]);
 function formatDateLabel(iso: string): string {
   if (!iso) return 'Unknown date';
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
+  // BC's zero-date sentinel (e.g. "0001-01-01") parses as a *valid* Date, not NaN —
+  // guard against implausible years too, not just unparseable ones.
+  if (Number.isNaN(d.getTime()) || d.getFullYear() < 1900) return 'Unknown date';
   return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
@@ -105,7 +113,7 @@ async function load(): Promise<void> {
     const storeNameByCode = new Map(stores.map((s) => [s.no, s.name]));
     // customerStore may already be a display name (free-text field, no FK) — only
     // resolve through the store list when it matches a known store number.
-    const storeName = (customerStore: string) => storeNameByCode.get(customerStore) ?? customerStore;
+    const storeName = (customerStore: string) => storeNameByCode.get(customerStore) || customerStore || 'Unknown store';
 
     // Items-summary line count is fetched per header — cheap while Pull Out volume
     // is small (new, bespoke table); revisit if this list grows into the thousands.
@@ -189,12 +197,12 @@ onMounted(load);
 
 .entry-ref {
   color: var(--app-fg);
-  font-size: 0.875rem;
+  font-size: var(--app-text-data-size);
 }
 
 .entry-summary {
   color: var(--app-fg-muted);
-  font-size: 0.8125rem;
+  font-size: var(--app-text-label-size);
   margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
@@ -207,7 +215,7 @@ ion-chip {
 }
 
 ion-chip ion-icon {
-  font-size: 14px;
+  font-size: 0.875rem;
   margin-right: 4px;
 }
 </style>
