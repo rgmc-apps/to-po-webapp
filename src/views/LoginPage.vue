@@ -2,7 +2,7 @@
   <ion-page>
     <ion-content class="login-content" :fullscreen="true">
       <div class="login-hero">
-        <img class="login-hero-mark" src="/static/logo.png" alt="RGMC logo" />
+        <img class="login-hero-mark" src="/static/logo_transparent.png" alt="RGMC logo" />
         <h1 class="login-hero-title">RGMC Transfer Order / Pull Out Web Application</h1>
         <p class="login-hero-sub">Transfer Order &amp; Pull Out Terminal</p>
       </div>

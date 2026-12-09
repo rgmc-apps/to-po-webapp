@@ -1,7 +1,7 @@
 <template>
   <ion-content class="menu-content">
     <div class="menu-brand">
-      <img src="/static/logo.png" alt="" class="menu-logo" />
+      <img src="/static/logo_transparent.png" alt="" class="menu-logo" />
       <span class="menu-brand-text">RGMC TO/PO</span>
     </div>
 

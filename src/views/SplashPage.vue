@@ -1,7 +1,7 @@
 <template>
   <ion-page>
     <ion-content class="ion-padding splash">
-      <img class="splash-logo" src="/static/logo.png" alt="RGMC Transfer Order / Pull Out Web Application" />
+      <img class="splash-logo" src="/static/logo_transparent.png" alt="RGMC Transfer Order / Pull Out Web Application" />
       <p class="splash-title">RGMC Transfer Order / Pull Out Web Application</p>
       <p class="splash-tagline">Transfer Order &amp; Pull Out Terminal</p>
       <div class="splash-loader" role="status" aria-label="Loading">
