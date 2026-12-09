@@ -218,6 +218,16 @@ ion-datetime-button {
   --highlight-color-focused: var(--app-teal);
 }
 
+/* ion-searchbar's own --background correctly follows --ion-background-color (which we
+   theme), but its --color/--placeholder-color/--icon-color default to Ionic's internal
+   --ion-color-step-* system, which is built for Ionic's own .ion-palette-dark toggle and
+   never updates under our [data-theme="dark"] attribute — leaving dark-on-dark text. */
+ion-searchbar {
+  --color: var(--app-fg);
+  --placeholder-color: var(--app-fg-muted);
+  --icon-color: var(--app-fg-muted);
+}
+
 /* DESIGN.md Inputs/Fields — shared across every form in the app (Login, filters, discrepancy/
    comment entry, Add Item modal), not just the one screen that happened to style it first.
    Use as: <ion-item class="form-field" lines="full">. */
