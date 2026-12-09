@@ -194,10 +194,21 @@ export const ApiService = {
     return items.map((t) => t.brandCode as string).filter(Boolean);
   },
 
-  /** AL page 50326 "RGMC Store API v2" — the "Customer/Store" dropdown source. */
+  /** "RGMC Customer API v2" (/bc/custom/v2/customers) — the "Customer/Store" dropdown
+   *  source. Switched from the LSC Store API (Pag50326): that table only has 2 seeded
+   *  records in BC UAT, while the Customer table has the full real store list, keyed
+   *  the same way (locationCode is still the transferToCode/bin join key). */
   async getStores(): Promise<Store[]> {
-    const res = await apiClient.get('/bc/custom/v2/stores');
-    return extractList<Store>(res.data);
+    const res = await apiClient.get('/bc/custom/v2/customers');
+    const customers = extractList<Record<string, unknown>>(res.data);
+    return customers.map((c) => ({
+      id: c['id'] as string,
+      no: c['customerNo'] as string,
+      name: c['name'] as string,
+      locationCode: c['locationCode'] as string,
+      companyName: (c['companyName'] ?? _companyName ?? '') as string,
+      lastModifiedDateTime: c['lastModifiedDateTime'] as string,
+    }));
   },
 
   /* ── Transfer Orders (existing read-only BC API, reused as-is) ── */
