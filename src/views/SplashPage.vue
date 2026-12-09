@@ -1,12 +1,14 @@
 <template>
   <ion-page>
     <ion-content class="ion-padding splash">
-      <img class="splash-logo" src="/static/logo_transparent.png" alt="RGMC Transfer Order / Pull Out Web Application" />
-      <p class="splash-title">RGMC Transfer Order / Pull Out Web Application</p>
-      <p class="splash-tagline">Transfer Order &amp; Pull Out Terminal</p>
-      <div class="splash-loader" role="status" aria-label="Loading">
-        <div class="splash-loader-track">
-          <div class="splash-loader-fill" />
+      <div class="splash-inner">
+        <img class="splash-logo" src="/static/logo_transparent.png" alt="RGMC Transfer Order / Pull Out Web Application" />
+        <p class="splash-title">RGMC Transfer Order / Pull Out Web Application</p>
+        <p class="splash-tagline">Transfer Order &amp; Pull Out Terminal</p>
+        <div class="splash-loader" role="status" aria-label="Loading">
+          <div class="splash-loader-track">
+            <div class="splash-loader-fill" />
+          </div>
         </div>
       </div>
     </ion-content>
@@ -37,11 +39,17 @@ onMounted(() => {
 <style scoped>
 .splash {
   --background: var(--app-navy);
+}
+
+/* Ionic slots page content into its own shadow-DOM scroll wrapper, which always
+   top-aligns it — flex-centering the ion-content host itself has no effect on
+   slotted children, so the centering has to live on an inner wrapper instead. */
+.splash-inner {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100%;
+  min-height: 100%;
   color: var(--app-surface-raised);
   text-align: center;
 }
