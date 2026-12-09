@@ -163,7 +163,7 @@ async function onLogin(): Promise<void> {
 /* The one place besides the nav where Committed navy+teal belongs — DESIGN.md Chrome-Carries-Identity Rule */
 .login-hero {
   background: var(--app-navy);
-  color: var(--app-surface-raised);
+  color: var(--app-chrome-fg);
   padding: 48px 24px 32px;
   text-align: center;
 }

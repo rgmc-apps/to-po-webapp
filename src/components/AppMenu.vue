@@ -87,7 +87,7 @@ function isActive(path: string): boolean {
 .menu-brand-text {
   font-weight: var(--app-text-title-weight);
   font-size: var(--app-text-title-size);
-  color: var(--app-surface-raised);
+  color: var(--app-chrome-fg);
 }
 
 .menu-list {

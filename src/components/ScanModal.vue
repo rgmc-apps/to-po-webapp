@@ -204,7 +204,7 @@ onUnmounted(() => { stopCamera(); });
 .scan-line { position: absolute; left: 0; right: 0; height: 2px; background: var(--app-teal); animation: scan-sweep 1.8s ease-in-out infinite; }
 @keyframes scan-sweep { 0% { top: 0; } 50% { top: calc(100% - 2px); } 100% { top: 0; } }
 .scan-spinner { margin-top: 16px; }
-.scan-hint { margin-top: 8px; font-size: var(--app-text-label-size); font-weight: var(--app-text-label-weight); letter-spacing: var(--app-text-label-tracking); color: var(--app-surface-raised); }
+.scan-hint { margin-top: 8px; font-size: var(--app-text-label-size); font-weight: var(--app-text-label-weight); letter-spacing: var(--app-text-label-tracking); color: var(--app-chrome-fg); }
 .scan-hint--error, .scan-hint--not-found { color: var(--app-status-damage); }
 
 .confirm-panel {
@@ -214,9 +214,9 @@ onUnmounted(() => { stopCamera(); });
 }
 /* Confirmed barcode value: Data/mono family (see template's "data-mono" class) at Headline size — the one
    emphasized readout in this sheet, sized up from the Data role's default for dock-lighting legibility. */
-.confirm-value { font-size: var(--app-text-headline-size); font-weight: var(--app-text-data-weight); color: var(--app-surface-raised); margin: 0 0 12px; }
+.confirm-value { font-size: var(--app-text-headline-size); font-weight: var(--app-text-data-weight); color: var(--app-chrome-fg); margin: 0 0 12px; }
 .not-found-icon { font-size: 1.375rem; color: var(--app-status-damage); }
-.not-found-title { color: var(--app-surface-raised); font-size: var(--app-text-label-size); margin: 4px 0; }
+.not-found-title { color: var(--app-chrome-fg); font-size: var(--app-text-label-size); margin: 4px 0; }
 .rescan-btn {
   display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
   padding: 10px; margin-top: 4px; background: transparent; border: 1px solid var(--app-navy-tint);
@@ -224,10 +224,10 @@ onUnmounted(() => { stopCamera(); });
 }
 
 .manual-wrap { background: var(--app-navy-shade); padding: 16px; flex-shrink: 0; }
-.manual-label { font-size: var(--app-text-label-size); color: var(--app-status-pending-pale); margin: 0 0 8px; }
+.manual-label { font-size: var(--app-text-label-size); color: var(--app-teal-tint); margin: 0 0 8px; }
 .manual-row { display: flex; gap: 8px; align-items: center; }
 .manual-input {
-  flex: 1; --background: var(--app-navy-tint); --color: var(--app-surface-raised);
+  flex: 1; --background: var(--app-navy-tint); --color: var(--app-chrome-fg);
   --placeholder-color: var(--app-teal-tint); --border-radius: var(--app-radius-sm);
 }
 </style>

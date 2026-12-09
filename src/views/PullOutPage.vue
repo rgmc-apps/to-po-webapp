@@ -12,11 +12,13 @@
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
-      <ion-item class="form-field" lines="full">
-        <ion-select label="Customer / Store" interface="action-sheet" v-model="sourceStoreNo" @ionChange="onSourceChange">
-          <ion-select-option v-for="s in stores" :key="s.id" :value="s.no">{{ s.name }}</ion-select-option>
-        </ion-select>
+      <ion-item class="form-field" lines="full" button @click="showSourcePicker = true">
+        <ion-label>Customer / Store</ion-label>
+        <ion-note slot="end">{{ sourceStore?.name ?? 'Select store' }}</ion-note>
       </ion-item>
+      <ion-modal :is-open="showSourcePicker" @did-dismiss="showSourcePicker = false">
+        <StorePickerModal title="Customer / Store" :items="storeItems" @select="onSelectSource" @close="showSourcePicker = false" />
+      </ion-modal>
 
       <ion-item class="form-field" lines="full">
         <ion-label>Requested Date</ion-label>
@@ -26,11 +28,13 @@
         <ion-datetime id="requestedDate" presentation="date" v-model="requestedDate" />
       </ion-modal>
 
-      <ion-item class="form-field" lines="full">
-        <ion-select label="Transfer To" interface="action-sheet" v-model="transferToStoreNo">
-          <ion-select-option v-for="s in stores" :key="s.id" :value="s.no">{{ s.name }}</ion-select-option>
-        </ion-select>
+      <ion-item class="form-field" lines="full" button @click="showTransferPicker = true">
+        <ion-label>Transfer To</ion-label>
+        <ion-note slot="end">{{ transferToStore?.name ?? 'Select store' }}</ion-note>
       </ion-item>
+      <ion-modal :is-open="showTransferPicker" @did-dismiss="showTransferPicker = false">
+        <StorePickerModal title="Transfer To" :items="storeItems" @select="onSelectTransfer" @close="showTransferPicker = false" />
+      </ion-modal>
 
       <div class="action-row">
         <ion-button fill="outline" expand="block" @click="showAddItem = true">Add Items</ion-button>
@@ -70,10 +74,18 @@
       <ion-header>
         <ion-toolbar>
           <ion-title>Add Item</ion-title>
-          <ion-buttons slot="end"><ion-button @click="showAddItem = false">Close</ion-button></ion-buttons>
+          <ion-buttons slot="end">
+            <ion-button @click="showAddItem = false"><ion-icon :icon="closeOutline" slot="icon-only" /></ion-button>
+          </ion-buttons>
         </ion-toolbar>
         <ion-toolbar v-if="!pickedItem">
-          <ion-searchbar v-model="itemQuery" placeholder="Search item number…" :debounce="300" />
+          <ion-searchbar
+            v-model="itemQuery"
+            placeholder="Search item number…"
+            :debounce="300"
+            inputmode="search"
+            show-clear-button="focus"
+          />
         </ion-toolbar>
       </ion-header>
       <ion-content class="ion-padding">
@@ -120,16 +132,17 @@
 import { ref, computed, watch } from 'vue';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonMenuButton,
-  IonList, IonItem, IonLabel, IonNote, IonSelect, IonSelectOption, IonButton, IonIcon,
+  IonList, IonItem, IonLabel, IonNote, IonButton, IonIcon,
   IonInput, IonDatetime, IonDatetimeButton, IonModal, IonSearchbar,
 } from '@ionic/vue';
-import { trashOutline } from 'ionicons/icons';
+import { trashOutline, closeOutline } from 'ionicons/icons';
 import { useRouter } from 'vue-router';
 import { usePullOutStore } from '@/stores/pullOut.store';
 import { ApiService } from '@/services/api.service';
 import { formatCurrency } from '@/utils/format';
 import ScanModal from '@/components/ScanModal.vue';
 import ProfileMenu from '@/components/ProfileMenu.vue';
+import StorePickerModal from '@/components/StorePickerModal.vue';
 import type { Store, Item, Bin } from '@/types';
 
 const router = useRouter();
@@ -152,6 +165,23 @@ ApiService.getStores().then((list) => {
 });
 
 const sourceStore = computed(() => stores.value.find((s) => s.no === sourceStoreNo.value) ?? null);
+const transferToStore = computed(() => stores.value.find((s) => s.no === transferToStoreNo.value) ?? null);
+const storeItems = computed(() => stores.value.map((s) => ({ value: s.no, label: s.name })));
+
+const showSourcePicker = ref(false);
+const showTransferPicker = ref(false);
+
+function onSelectSource(value: string) {
+  sourceStoreNo.value = value;
+  showSourcePicker.value = false;
+  bins.value = [];
+  pickedBinCode.value = '';
+}
+
+function onSelectTransfer(value: string) {
+  transferToStoreNo.value = value;
+  showTransferPicker.value = false;
+}
 
 watch([sourceStoreNo, transferToStoreNo, requestedDate], () => {
   const dest = stores.value.find((s) => s.no === transferToStoreNo.value);
@@ -162,11 +192,6 @@ watch([sourceStoreNo, transferToStoreNo, requestedDate], () => {
   });
   pullOut.setStoreName(sourceStore.value?.name ?? '');
 });
-
-function onSourceChange() {
-  bins.value = [];
-  pickedBinCode.value = '';
-}
 
 /* ── Add Items modal ── */
 const showAddItem = ref(false);

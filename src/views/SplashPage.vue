@@ -50,7 +50,7 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   min-height: 100%;
-  color: var(--app-surface-raised);
+  color: var(--app-chrome-fg);
   text-align: center;
 }
 

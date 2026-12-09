@@ -171,7 +171,7 @@ function cancel(): void {
 .set-pw-title {
   font-size: var(--app-text-headline-size);
   font-weight: var(--app-text-headline-weight);
-  color: var(--app-surface-raised);
+  color: var(--app-chrome-fg);
   margin: 0;
 }
 

@@ -12,12 +12,13 @@
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
-      <ion-item class="form-field" lines="full">
+      <ion-item class="form-field" lines="full" button @click="showStorePicker = true">
         <ion-label>Customer / Store</ion-label>
-        <ion-select v-model="selectedLocationCode" interface="popover" placeholder="Select store">
-          <ion-select-option v-for="s in stores" :key="s.id" :value="s.locationCode">{{ s.name }}</ion-select-option>
-        </ion-select>
+        <ion-note slot="end">{{ selectedStoreName ?? 'Select store' }}</ion-note>
       </ion-item>
+      <ion-modal :is-open="showStorePicker" @did-dismiss="showStorePicker = false">
+        <StorePickerModal title="Customer / Store" :items="storeItems" @select="onSelectStore" @close="showStorePicker = false" />
+      </ion-modal>
 
       <ion-item class="form-field" lines="full">
         <ion-label>Receive Date</ion-label>
@@ -85,15 +86,16 @@
 <script setup lang="ts">
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonMenuButton,
-  IonItem, IonLabel, IonSelect, IonSelectOption, IonDatetimeButton, IonModal, IonDatetime,
+  IonItem, IonLabel, IonNote, IonDatetimeButton, IonModal, IonDatetime,
   IonSpinner, IonButton, IonChip, IonIcon, toastController, alertController,
 } from '@ionic/vue';
 import { checkmarkCircleOutline } from 'ionicons/icons';
-import { ref, watch, reactive } from 'vue';
+import { ref, watch, reactive, computed } from 'vue';
 import type { Store, TransferHeader, DiscrepancyType } from '@/types';
 import { ApiService } from '@/services/api.service';
 import { useTransferOrdersStore } from '@/stores/transferOrders.store';
 import ProfileMenu from '@/components/ProfileMenu.vue';
+import StorePickerModal from '@/components/StorePickerModal.vue';
 
 const DISCREPANCY_VALUES: DiscrepancyType[] = ['None', 'Shortage', 'Overage', 'Damaged', 'WrongItem'];
 
@@ -102,6 +104,14 @@ const transferOrders = useTransferOrdersStore();
 const stores = ref<Store[]>([]);
 const selectedLocationCode = ref<string | undefined>();
 const selectedDate = ref<string | undefined>();
+const showStorePicker = ref(false);
+const storeItems = computed(() => stores.value.map((s) => ({ value: s.locationCode, label: s.name })));
+const selectedStoreName = computed(() => stores.value.find((s) => s.locationCode === selectedLocationCode.value)?.name);
+
+function onSelectStore(value: string) {
+  selectedLocationCode.value = value;
+  showStorePicker.value = false;
+}
 
 // Quick-flag discrepancy per row, independent of the detailed Receive Items screen's
 // own discrepancy/comment — defaults to 'None' for every row as soon as it loads.
