@@ -136,11 +136,20 @@ const router = useRouter();
 const pullOut = usePullOutStore();
 
 const stores = ref<Store[]>([]);
-const sourceStoreNo = ref('');
+// Resume an in-progress draft's selections, if one exists (restored from
+// localStorage by the store itself) — otherwise start fresh.
+const sourceStoreNo = ref(pullOut.draftHeader.customerStore ?? '');
 const transferToStoreNo = ref('');
-const requestedDate = ref(new Date().toISOString());
+const requestedDate = ref(pullOut.draftHeader.requestedDate ?? new Date().toISOString());
 
-ApiService.getStores().then((list) => { stores.value = list; });
+ApiService.getStores().then((list) => {
+  stores.value = list;
+  // transferToCode is a location code, not the store "no" the <ion-select> binds to —
+  // only resolvable once the store list has loaded.
+  if (pullOut.draftHeader.transferToCode) {
+    transferToStoreNo.value = list.find((s) => s.locationCode === pullOut.draftHeader.transferToCode)?.no ?? '';
+  }
+});
 
 const sourceStore = computed(() => stores.value.find((s) => s.no === sourceStoreNo.value) ?? null);
 
@@ -151,6 +160,7 @@ watch([sourceStoreNo, transferToStoreNo, requestedDate], () => {
     transferToCode: dest?.locationCode,
     requestedDate: requestedDate.value?.split('T')[0],
   });
+  pullOut.setStoreName(sourceStore.value?.name ?? '');
 });
 
 function onSourceChange() {

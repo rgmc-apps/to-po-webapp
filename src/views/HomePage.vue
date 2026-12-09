@@ -17,30 +17,87 @@
         <div class="home-user-sub">{{ authStore.brand?.displayName }} · {{ authStore.company?.displayName }}</div>
       </div>
 
-      <div class="home-actions">
-        <ion-button expand="block" color="primary" class="home-btn-primary" router-link="/app/transfer-orders">
-          Transfer Orders
-        </ion-button>
-        <ion-button expand="block" color="primary" class="home-btn-primary" router-link="/app/pull-out">
-          Pull Out
-        </ion-button>
-        <ion-button expand="block" fill="outline" class="home-btn-secondary" router-link="/app/to-history">
-          Transfer Order History
-        </ion-button>
-        <ion-button expand="block" fill="outline" class="home-btn-secondary" router-link="/app/po-history">
-          Pull Out History
-        </ion-button>
+      <div class="home-drafts">
+        <p class="section-label">Transfer Orders</p>
+        <div v-if="transferDrafts.length" class="draft-list">
+          <div
+            v-for="d in transferDrafts"
+            :key="d.id"
+            class="draft-item"
+            @click="router.push(`/app/transfer-orders/${d.id}/receive`)"
+          >
+            <ion-icon :icon="swapHorizontalOutline" class="draft-icon" />
+            <div class="draft-main">
+              <div class="draft-store">{{ d.storeName }}</div>
+              <div class="draft-sub">
+                <span class="data-mono">{{ formatDate(d.postingDate) }}</span>
+                <span v-if="d.externalDocumentNo"> · Doc {{ d.externalDocumentNo }}</span>
+              </div>
+            </div>
+            <ion-chip class="status-pending">
+              <ion-icon :icon="timeOutline" />
+              <ion-label>Draft</ion-label>
+            </ion-chip>
+          </div>
+        </div>
+        <p v-else class="empty-hint">No unfinished Transfer Order receipts.</p>
+
+        <p class="section-label">Pull Out</p>
+        <div v-if="pullOutDraft" class="draft-list">
+          <div class="draft-item" @click="router.push('/app/pull-out')">
+            <ion-icon :icon="cubeOutline" class="draft-icon" />
+            <div class="draft-main">
+              <div class="draft-store">{{ pullOutDraft.storeName }}</div>
+              <div class="draft-sub">
+                <span class="data-mono">{{ formatDate(pullOutDraft.postingDate) }}</span>
+                <span v-if="pullOutDraft.externalDocumentNo"> · Doc {{ pullOutDraft.externalDocumentNo }}</span>
+              </div>
+            </div>
+            <ion-chip class="status-pending">
+              <ion-icon :icon="timeOutline" />
+              <ion-label>Draft</ion-label>
+            </ion-chip>
+          </div>
+        </div>
+        <p v-else class="empty-hint">No unfinished Pull Out request.</p>
       </div>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonMenuButton, IonButton, IonContent } from '@ionic/vue';
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
+import {
+  IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonMenuButton, IonContent,
+  IonIcon, IonChip, IonLabel, onIonViewWillEnter,
+} from '@ionic/vue';
+import { swapHorizontalOutline, cubeOutline, timeOutline } from 'ionicons/icons';
 import { useAuthStore } from '@/stores/auth.store';
+import { StorageService } from '@/services/storage.service';
+import { formatDate } from '@/utils/format';
+import type { ReceiveDraftState, LocalDraft } from '@/types';
+import type { PullOutDraftState } from '@/stores/pullOut.store';
 import ProfileMenu from '@/components/ProfileMenu.vue';
 
 const authStore = useAuthStore();
+const router = useRouter();
+
+const transferDrafts = ref<LocalDraft[]>([]);
+const pullOutDraft = ref<LocalDraft | null>(null);
+
+/** Drafts live in localStorage, not reactive Pinia state, so refresh on every
+ * return to this screen rather than relying on Vue reactivity to catch changes
+ * made on other screens. */
+function refreshDrafts(): void {
+  transferDrafts.value = Object.values(StorageService.getReceiveDrafts<ReceiveDraftState>())
+    .map((d) => d.meta)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  pullOutDraft.value = StorageService.getPullOutDraft<PullOutDraftState>()?.meta ?? null;
+}
+
+refreshDrafts();
+onIonViewWillEnter(refreshDrafts);
 </script>
 
 <style scoped>
@@ -66,21 +123,59 @@ const authStore = useAuthStore();
   color: var(--app-fg-muted);
 }
 
-.home-actions {
+.home-drafts {
   padding: 16px;
+}
+
+.section-label {
+  margin: 20px 0 4px;
+  font-size: var(--app-text-label-size);
+  font-weight: 600;
+  letter-spacing: var(--app-text-label-tracking);
+  text-transform: uppercase;
+  color: var(--app-fg-muted);
+}
+.section-label:first-child {
+  margin-top: 0;
+}
+
+.draft-list {
+  border-top: 1px solid var(--app-border);
+}
+.draft-item {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 12px;
+  padding: 12px 16px;
+  background: var(--app-surface-raised);
+  border-bottom: 1px solid var(--app-border);
+  cursor: pointer;
+}
+.draft-icon {
+  flex-shrink: 0;
+  color: var(--app-fg-muted);
+  font-size: 1.25rem;
+}
+.draft-main {
+  flex: 1;
+  min-width: 0;
+}
+.draft-store {
+  font-size: var(--app-text-body-size);
+  color: var(--app-fg);
+}
+.draft-sub {
+  margin-top: 2px;
+  font-size: var(--app-text-label-size);
+  color: var(--app-fg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.home-btn-primary,
-.home-btn-secondary {
-  --border-radius: var(--app-radius-md);
-  height: 48px;
-}
-
-.home-btn-secondary {
-  --color: var(--app-navy);
-  --border-color: var(--app-navy-tint);
+.empty-hint {
+  padding: 12px 0;
+  color: var(--app-fg-muted);
+  font-size: var(--app-text-body-size);
 }
 </style>

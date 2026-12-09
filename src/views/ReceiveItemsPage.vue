@@ -74,8 +74,9 @@ import {
 } from '@ionic/vue';
 import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import type { DiscrepancyType } from '@/types';
+import type { DiscrepancyType, ReceiveDraftState } from '@/types';
 import { ApiService } from '@/services/api.service';
+import { StorageService } from '@/services/storage.service';
 import { useTransferOrdersStore } from '@/stores/transferOrders.store';
 import ProfileMenu from '@/components/ProfileMenu.vue';
 
@@ -99,6 +100,13 @@ const discrepancyType = ref<DiscrepancyType>('None');
 const comment = ref('');
 const isSubmitting = ref(false);
 
+// Resume an in-progress edit, if one exists for this Transfer Order.
+const savedDraft = StorageService.getReceiveDrafts<ReceiveDraftState>()[headerId];
+if (savedDraft) {
+  discrepancyType.value = savedDraft.discrepancyType;
+  comment.value = savedDraft.comment;
+}
+
 if (header.value) {
   transferOrders.loadLinesForHeader(headerId).finally(() => { isLoadingLines.value = false; });
 } else {
@@ -107,9 +115,36 @@ if (header.value) {
 
 watch(lines, (ls) => {
   for (const l of ls) {
-    if (!(l.id in receivedQty)) receivedQty[l.id] = l.quantity;
+    if (!(l.id in receivedQty)) receivedQty[l.id] = savedDraft?.receivedQty[l.id] ?? l.quantity;
   }
 }, { immediate: true });
+
+/** Only counts as an "unfinished session" worth surfacing on Home once the
+ * operator has actually changed something — just opening the screen doesn't. */
+function isDirty(): boolean {
+  if (discrepancyType.value !== 'None' || comment.value.trim()) return true;
+  return lines.value.some((l) => receivedQty[l.id] !== l.quantity);
+}
+
+function persistDraft(): void {
+  if (!header.value) return;
+  if (!isDirty()) { StorageService.removeReceiveDraft(headerId); return; }
+  StorageService.setReceiveDraft<ReceiveDraftState>(headerId, {
+    meta: {
+      id: headerId,
+      type: 'transfer-order',
+      storeName: header.value.transferFromName,
+      postingDate: header.value.postingDate || header.value.receiptDate,
+      externalDocumentNo: header.value.externalDocumentNo ?? '',
+      updatedAt: new Date().toISOString(),
+    },
+    receivedQty: { ...receivedQty },
+    discrepancyType: discrepancyType.value,
+    comment: comment.value,
+  });
+}
+
+watch([receivedQty, discrepancyType, comment], persistDraft, { deep: true });
 
 /** Partial-receipt validation: a negative/non-numeric qty is always rejected, and a
  * quantity mismatch with Discrepancy still at "None" is rejected too — the discrepancy
@@ -143,6 +178,7 @@ async function submitReceipt(): Promise<void> {
       }
     }
     const { receiptNo } = await ApiService.postTransferReceipt(header.value.no, discrepancyType.value, comment.value);
+    StorageService.removeReceiveDraft(headerId);
     (await toastController.create({ message: `Receipt ${receiptNo} posted.`, duration: 2500, color: 'success' })).present();
     router.replace('/app/transfer-orders');
   } catch (e) {

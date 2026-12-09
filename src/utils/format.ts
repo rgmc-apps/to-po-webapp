@@ -6,7 +6,11 @@ export function formatCurrency(amount: number | undefined | null): string {
 }
 
 export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-PH', {
+  if (!iso) return 'Unknown date';
+  const d = new Date(iso);
+  // BC's zero-date sentinel (e.g. "0001-01-01") parses as a *valid* Date, not NaN.
+  if (Number.isNaN(d.getTime()) || d.getFullYear() < 1900) return 'Unknown date';
+  return d.toLocaleDateString('en-PH', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

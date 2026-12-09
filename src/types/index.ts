@@ -192,3 +192,23 @@ export interface PullOutLine {
   companyName: string;
   lastModifiedDateTime: string;
 }
+
+/** Client-side only — summarizes an unfinished local session (not yet submitted to
+ *  BC) for the Home screen's "recent drafts" list. Never sent to the API. */
+export interface LocalDraft {
+  id: string;
+  type: 'transfer-order' | 'pull-out';
+  storeName: string;
+  postingDate: string;
+  externalDocumentNo: string;
+  updatedAt: string;
+}
+
+/** Persisted shape for one in-progress Receive Items session, keyed by Transfer
+ *  Order header id in storage — enough to fully restore the screen's edits. */
+export interface ReceiveDraftState {
+  meta: LocalDraft;
+  receivedQty: Record<string, number>;
+  discrepancyType: DiscrepancyType;
+  comment: string;
+}

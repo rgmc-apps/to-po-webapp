@@ -5,6 +5,8 @@ const KEYS = {
   COMPANY: 'topo_company',
   CACHE_BRANDS: 'topo_cache_brands',
   CACHE_CONTACTS: 'topo_cache_contacts',
+  DRAFT_RECEIVE_ITEMS: 'topo_draft_receive_items',
+  DRAFT_PULL_OUT: 'topo_draft_pull_out',
 } as const;
 
 function get<T>(key: string): T | null {
@@ -77,6 +79,33 @@ export const StorageService = {
     if (idx < 0) return;
     contacts[idx] = { ...contacts[idx], ...fields };
     set(KEYS.CACHE_CONTACTS, contacts);
+  },
+
+  // Keyed by Transfer Order header id — enough unfinished Receive Items sessions
+  // can exist at once (one per in-progress TO). Shape is owned by the caller.
+  getReceiveDrafts<T>(): Record<string, T> {
+    return get<Record<string, T>>(KEYS.DRAFT_RECEIVE_ITEMS) ?? {};
+  },
+  setReceiveDraft<T>(headerId: string, draft: T): void {
+    const all = get<Record<string, T>>(KEYS.DRAFT_RECEIVE_ITEMS) ?? {};
+    all[headerId] = draft;
+    set(KEYS.DRAFT_RECEIVE_ITEMS, all);
+  },
+  removeReceiveDraft(headerId: string): void {
+    const all = get<Record<string, unknown>>(KEYS.DRAFT_RECEIVE_ITEMS) ?? {};
+    delete all[headerId];
+    set(KEYS.DRAFT_RECEIVE_ITEMS, all);
+  },
+
+  // Only one Pull Out draft can be in progress at a time (the store only tracks one).
+  getPullOutDraft<T>(): T | null {
+    return get<T>(KEYS.DRAFT_PULL_OUT);
+  },
+  setPullOutDraft<T>(draft: T): void {
+    set(KEYS.DRAFT_PULL_OUT, draft);
+  },
+  clearPullOutDraft(): void {
+    remove(KEYS.DRAFT_PULL_OUT);
   },
 
   clearAll(): void {
