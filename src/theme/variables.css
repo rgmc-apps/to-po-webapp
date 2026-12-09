@@ -143,7 +143,7 @@
   --app-shadow-overlay: 0 8px 24px rgba(10, 22, 31, 0.24);
 
   --app-header-bg: var(--app-navy);
-  --app-header-color: var(--app-surface-raised);
+  --app-header-color: #fcfdfe; /* constant per Chrome-Carries-Identity Rule — never alias to a themed token */
 }
 
 /* ── Dark / dock theme ── */
